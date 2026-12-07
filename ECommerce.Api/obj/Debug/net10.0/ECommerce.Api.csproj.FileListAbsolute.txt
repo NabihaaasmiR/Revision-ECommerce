@@ -320,10 +320,11 @@ C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\s
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\staticwebassets.development.json
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\staticwebassets.build.endpoints.json
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\swae.build.ex.cache
-C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ECommerc.4A86E8C6.Up2Date
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ECommerce.Api.dll
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\refint\ECommerce.Api.dll
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ECommerce.Api.pdb
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ECommerce.Api.genruntimeconfig.cache
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ref\ECommerce.Api.dll
+C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ECommerce.Api.sourcelink.json
+C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
