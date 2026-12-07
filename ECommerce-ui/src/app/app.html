@@ -1,0 +1,9 @@
+<div class="app-shell">
+  <app-header
+    [appTitle]="title"
+    (notify)="handleNotification($event)">
+  </app-header>
+  <app-navbar></app-navbar>
+  <p *ngIf="latestNotice" class="notice-banner">{{ latestNotice }}</p>
+  <router-outlet></router-outlet>
+</div>

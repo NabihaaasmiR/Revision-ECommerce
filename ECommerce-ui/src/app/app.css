@@ -1,0 +1,14 @@
+.app-shell {
+  background-color: #ffffff;
+  min-height: 100vh;
+  color: #111827;
+}
+
+.notice-banner {
+  margin: 0.75rem 1.5rem 0;
+  padding: 0.5rem 0.75rem;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}

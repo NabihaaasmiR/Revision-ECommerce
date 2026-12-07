@@ -1,0 +1,17 @@
+<section class="page-panel" *ngIf="product; else detailsState">
+  <a routerLink="/products" class="back-link">Back to Products</a>
+  <h2>{{ product.productName }}</h2>
+  <p><strong>SKU:</strong> {{ product.sku }}</p>
+  <p><strong>Category:</strong> {{ product.categoryName }}</p>
+  <p><strong>Price:</strong> {{ product.price | currency:'INR' }}</p>
+  <p><strong>Stock Quantity:</strong> {{ product.stockQuantity }}</p>
+  <p><strong>Status:</strong> {{ product.isActive | statusLabel }}</p>
+  <p><strong>Description:</strong> {{ product.description || 'No description provided.' }}</p>
+</section>
+
+<ng-template #detailsState>
+  <section class="page-panel">
+    <p>{{ statusMessage }}</p>
+    <a routerLink="/products" class="back-link">Back to Products</a>
+  </section>
+</ng-template>

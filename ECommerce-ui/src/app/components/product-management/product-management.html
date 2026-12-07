@@ -1,0 +1,126 @@
+<section class="page-panel">
+  <h2>Product Management</h2>
+
+  <form class="form-card" (ngSubmit)="saveProduct()">
+    <h3>{{ editingId ? 'Edit Product' : 'Add Product' }}</h3>
+
+    <div class="form-row">
+      <label for="productName">Product Name</label>
+      <input
+        id="productName"
+        name="productName"
+        type="text"
+        [(ngModel)]="formModel.productName"
+        required />
+    </div>
+
+    <div class="form-row">
+      <label for="productSku">SKU</label>
+      <input
+        id="productSku"
+        name="productSku"
+        type="text"
+        [(ngModel)]="formModel.sku"
+        required />
+    </div>
+
+    <div class="form-row">
+      <label for="productDescription">Description</label>
+      <input
+        id="productDescription"
+        name="productDescription"
+        type="text"
+        [(ngModel)]="formModel.description" />
+    </div>
+
+    <div class="form-row">
+      <label for="productPrice">Price</label>
+      <input
+        id="productPrice"
+        name="productPrice"
+        type="number"
+        min="0"
+        step="0.01"
+        [(ngModel)]="formModel.price"
+        required />
+    </div>
+
+    <div class="form-row">
+      <label for="productStock">Stock Quantity</label>
+      <input
+        id="productStock"
+        name="productStock"
+        type="number"
+        min="0"
+        [(ngModel)]="formModel.stockQuantity"
+        required />
+    </div>
+
+    <div class="form-row">
+      <label for="productCategory">Category</label>
+      <select
+        id="productCategory"
+        name="productCategory"
+        [(ngModel)]="formModel.categoryId"
+        required>
+        <option [ngValue]="0" disabled>Select a category</option>
+        <option *ngFor="let cat of categories" [ngValue]="cat.categoryId">
+          {{ cat.categoryName }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-row inline-row">
+      <input
+        id="productActive"
+        name="productActive"
+        type="checkbox"
+        [(ngModel)]="formModel.isActive" />
+      <label for="productActive">Active</label>
+    </div>
+
+    <div class="btn-group">
+      <button type="submit" class="primary-btn">
+        {{ editingId ? 'Update Product' : 'Add Product' }}
+      </button>
+      <button *ngIf="editingId" type="button" class="secondary-btn" (click)="resetForm()">
+        Cancel
+      </button>
+    </div>
+  </form>
+
+  <p *ngIf="errorMessage" class="error-text">{{ errorMessage }}</p>
+
+  <table class="data-table" *ngIf="products.length > 0; else noProducts">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>SKU</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let product of products" [appHighlightInactive]="product.isActive">
+        <td>{{ product.productName }}</td>
+        <td>{{ product.sku }}</td>
+        <td>{{ product.categoryName }}</td>
+        <td>{{ product.price | currency:'INR' }}</td>
+        <td>{{ product.stockQuantity }}</td>
+        <td>{{ product.isActive | statusLabel }}</td>
+        <td class="btn-group">
+          <a [routerLink]="['/products', product.productId]" class="link-btn">Details</a>
+          <button type="button" class="secondary-btn" (click)="startEdit(product)">Edit</button>
+          <button type="button" class="danger-btn" (click)="deleteProduct(product.productId)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ng-template #noProducts>
+    <p class="muted-text">No products available.</p>
+  </ng-template>
+</section>
