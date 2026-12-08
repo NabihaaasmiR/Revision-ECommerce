@@ -1,10 +1,38 @@
-<section class="page-panel">
-  <h2>Product Management</h2>
+<section class="product-page">
+  <div class="page-header">
+    <h2>Products</h2>
+    <div *ngIf="!authService.isAdmin()" class="cart-badge">
+      Cart Items: <strong>{{ totalCartItems }}</strong>
+    </div>
+  </div>
 
-  <form class="form-card" (ngSubmit)="saveProduct()">
-    <h3>{{ editingId ? 'Edit Product' : 'Add Product' }}</h3>
+  <p *ngIf="statusMessage" class="status-msg">{{ statusMessage }}</p>
+  <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
 
-    <div class="form-row">
+  <!-- Customer Category Filter Bar -->
+  <div *ngIf="!authService.isAdmin() && categories.length > 0" class="category-filter-bar">
+    <button
+      type="button"
+      class="category-chip"
+      [class.active]="selectedCategoryId === 0"
+      (click)="selectCategory(0)">
+      All
+    </button>
+    <button
+      *ngFor="let category of categories"
+      type="button"
+      class="category-chip"
+      [class.active]="selectedCategoryId === category.categoryId"
+      (click)="selectCategory(category.categoryId)">
+      {{ category.categoryName }}
+    </button>
+  </div>
+
+  <!-- Admin-only Create / Edit Form -->
+  <form *ngIf="authService.isAdmin()" class="product-form" (ngSubmit)="saveProduct()">
+    <h3>{{ editingId !== null ? 'Edit Product' : 'Add Product' }}</h3>
+
+    <div class="field">
       <label for="productName">Product Name</label>
       <input
         id="productName"
@@ -14,30 +42,30 @@
         required />
     </div>
 
-    <div class="form-row">
-      <label for="productSku">SKU</label>
+    <div class="field">
+      <label for="sku">SKU</label>
       <input
-        id="productSku"
-        name="productSku"
+        id="sku"
+        name="sku"
         type="text"
         [(ngModel)]="formModel.sku"
         required />
     </div>
 
-    <div class="form-row">
-      <label for="productDescription">Description</label>
+    <div class="field">
+      <label for="description">Description</label>
       <input
-        id="productDescription"
-        name="productDescription"
+        id="description"
+        name="description"
         type="text"
         [(ngModel)]="formModel.description" />
     </div>
 
-    <div class="form-row">
-      <label for="productPrice">Price</label>
+    <div class="field">
+      <label for="price">Price</label>
       <input
-        id="productPrice"
-        name="productPrice"
+        id="price"
+        name="price"
         type="number"
         min="0"
         step="0.01"
@@ -45,82 +73,87 @@
         required />
     </div>
 
-    <div class="form-row">
-      <label for="productStock">Stock Quantity</label>
+    <div class="field">
+      <label for="stockQuantity">Stock Quantity</label>
       <input
-        id="productStock"
-        name="productStock"
+        id="stockQuantity"
+        name="stockQuantity"
         type="number"
         min="0"
         [(ngModel)]="formModel.stockQuantity"
         required />
     </div>
 
-    <div class="form-row">
-      <label for="productCategory">Category</label>
+    <div class="field">
+      <label for="categoryId">Category</label>
       <select
-        id="productCategory"
-        name="productCategory"
+        id="categoryId"
+        name="categoryId"
         [(ngModel)]="formModel.categoryId"
         required>
-        <option [ngValue]="0" disabled>Select a category</option>
-        <option *ngFor="let cat of categories" [ngValue]="cat.categoryId">
-          {{ cat.categoryName }}
+        <option [ngValue]="0">Select a category</option>
+        <option *ngFor="let category of categories" [ngValue]="category.categoryId">
+          {{ category.categoryName }}
         </option>
       </select>
     </div>
 
-    <div class="form-row inline-row">
-      <input
-        id="productActive"
-        name="productActive"
-        type="checkbox"
-        [(ngModel)]="formModel.isActive" />
-      <label for="productActive">Active</label>
+    <div class="field-checkbox">
+      <label>
+        <input
+          name="isActive"
+          type="checkbox"
+          [(ngModel)]="formModel.isActive" />
+        Active
+      </label>
     </div>
 
-    <div class="btn-group">
-      <button type="submit" class="primary-btn">
-        {{ editingId ? 'Update Product' : 'Add Product' }}
-      </button>
-      <button *ngIf="editingId" type="button" class="secondary-btn" (click)="resetForm()">
-        Cancel
-      </button>
+    <div class="form-actions">
+      <button type="submit">{{ editingId !== null ? 'Update Product' : 'Add Product' }}</button>
+      <button *ngIf="editingId !== null" type="button" (click)="resetForm()">Cancel</button>
     </div>
   </form>
 
-  <p *ngIf="errorMessage" class="error-text">{{ errorMessage }}</p>
+  <!-- Customer View: Product Name + Details, Add to Cart, Remove from Cart, Buy Now -->
+  <div *ngIf="!authService.isAdmin()" class="customer-product-list">
+    <p *ngIf="filteredProducts.length === 0" class="empty-msg">No products found in this category.</p>
+    <div *ngFor="let product of filteredProducts" class="customer-product-row">
+      <h4>{{ product.productName }}</h4>
+      <div class="customer-row-actions">
+        <a class="details-btn" [routerLink]="['/products', product.productId]">Details</a>
+        <button type="button" class="cart-btn" (click)="addToCart(product)">Add to Cart</button>
+        <button
+          *ngIf="cartService.getQuantity(product.productId) > 0"
+          type="button"
+          class="remove-btn"
+          (click)="removeFromCart(product)">
+          Remove from Cart ({{ cartService.getQuantity(product.productId) }})
+        </button>
+        <button type="button" class="buy-btn" (click)="buyNow(product)">Buy Now</button>
+      </div>
+    </div>
+  </div>
 
-  <table class="data-table" *ngIf="products.length > 0; else noProducts">
-    <thead>
-      <tr>
-        <th>Product</th>
-        <th>SKU</th>
-        <th>Category</th>
-        <th>Price</th>
-        <th>Stock</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let product of products" [appHighlightInactive]="product.isActive">
-        <td>{{ product.productName }}</td>
-        <td>{{ product.sku }}</td>
-        <td>{{ product.categoryName }}</td>
-        <td>{{ product.price | currency:'INR' }}</td>
-        <td>{{ product.stockQuantity }}</td>
-        <td>{{ product.isActive | statusLabel }}</td>
-        <td class="btn-group">
-          <a [routerLink]="['/products', product.productId]" class="link-btn">Details</a>
-          <button type="button" class="secondary-btn" (click)="startEdit(product)">Edit</button>
-          <button type="button" class="danger-btn" (click)="deleteProduct(product.productId)">Delete</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <!-- Admin View: Full Product Management Cards -->
+  <div *ngIf="authService.isAdmin()" class="product-grid">
+    <article
+      *ngFor="let product of products"
+      class="product-card"
+      [appHighlightInactive]="!product.isActive">
+      <div class="card-top">
+        <h4>{{ product.productName }}</h4>
+        <span class="status-pill">{{ product.isActive | statusLabel }}</span>
+      </div>
 
-  <ng-template #noProducts>
-    <p class="muted-text">No products available.</p>
-  </ng-template>
+      <p class="desc">{{ product.description }}</p>
+      <p class="meta">SKU: {{ product.sku }} | Category: {{ product.categoryName }}</p>
+      <p class="price">Price: {{ product.price | currency }} | Stock: {{ product.stockQuantity }}</p>
+
+      <div class="actions">
+        <a [routerLink]="['/products', product.productId]">Details</a>
+        <button type="button" (click)="startEdit(product)">Edit</button>
+        <button type="button" (click)="deleteProduct(product.productId)">Delete</button>
+      </div>
+    </article>
+  </div>
 </section>

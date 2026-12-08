@@ -6,8 +6,10 @@ import { Product, CreateProductRequest } from '../../models/product.model';
 import { Category } from '../../models/category.model';
 import { ProductService } from '../../services/product';
 import { CategoryService } from '../../services/category';
+import { CartService } from '../../services/cart';
 import { StatusLabelPipe } from '../../pipes/status-label-pipe';
 import { HighlightInactiveDirective } from '../../directives/highlight-inactive';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-product-management',
@@ -20,11 +22,16 @@ export class ProductManagementComponent implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly categoryService = inject(CategoryService);
   private readonly cdr = inject(ChangeDetectorRef);
+  readonly cartService = inject(CartService);
+  readonly authService = inject(AuthService);
 
   products: Product[] = [];
   categories: Category[] = [];
+  selectedCategoryId = 0;
+  totalCartItems = 0;
   editingId: number | null = null;
   errorMessage = '';
+  statusMessage = '';
 
   formModel: CreateProductRequest = {
     productName: '',
@@ -36,7 +43,21 @@ export class ProductManagementComponent implements OnInit {
     isActive: true
   };
 
+  get filteredProducts(): Product[] {
+    const categoryId = Number(this.selectedCategoryId);
+    if (!categoryId || categoryId === 0) {
+      return this.products;
+    }
+    return this.products.filter((p) => p.categoryId === categoryId);
+  }
+
   ngOnInit(): void {
+    this.totalCartItems = this.cartService.getTotalCount();
+    this.cartService.items$.subscribe((items) => {
+      this.totalCartItems = items.reduce((sum, item) => sum + item.quantity, 0);
+      this.cdr.markForCheck();
+    });
+
     this.loadCategories();
     this.loadProducts();
   }
@@ -68,7 +89,16 @@ export class ProductManagementComponent implements OnInit {
     });
   }
 
+  selectCategory(categoryId: number): void {
+    this.selectedCategoryId = categoryId;
+    this.cdr.markForCheck();
+  }
+
   saveProduct(): void {
+    if (!this.authService.isAdmin()) {
+      return;
+    }
+
     const name = this.formModel.productName.trim();
     const sku = this.formModel.sku.trim();
 
@@ -79,6 +109,7 @@ export class ProductManagementComponent implements OnInit {
     }
 
     this.errorMessage = '';
+    this.statusMessage = '';
     const payload: CreateProductRequest = {
       productName: name,
       description: this.formModel.description?.trim() || null,
@@ -102,6 +133,7 @@ export class ProductManagementComponent implements OnInit {
               : p
           );
           this.resetForm();
+          this.statusMessage = 'Product updated successfully.';
           this.cdr.markForCheck();
           this.loadProducts();
         },
@@ -120,6 +152,7 @@ export class ProductManagementComponent implements OnInit {
             ];
           }
           this.resetForm();
+          this.statusMessage = 'Product created successfully.';
           this.cdr.markForCheck();
           this.loadProducts();
         },
@@ -132,6 +165,10 @@ export class ProductManagementComponent implements OnInit {
   }
 
   startEdit(product: Product): void {
+    if (!this.authService.isAdmin()) {
+      return;
+    }
+
     this.editingId = product.productId;
     this.formModel = {
       productName: product.productName,
@@ -145,13 +182,19 @@ export class ProductManagementComponent implements OnInit {
   }
 
   deleteProduct(id: number): void {
+    if (!this.authService.isAdmin()) {
+      return;
+    }
+
     this.errorMessage = '';
+    this.statusMessage = '';
     this.productService.delete(id).subscribe({
       next: () => {
         this.products = this.products.filter((p) => p.productId !== id);
         if (this.editingId === id) {
           this.resetForm();
         }
+        this.statusMessage = 'Product deleted.';
         this.cdr.markForCheck();
         this.loadProducts();
       },
@@ -160,6 +203,30 @@ export class ProductManagementComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  addToCart(product: Product): void {
+    this.errorMessage = '';
+    this.cartService.addItem(product);
+    this.statusMessage = `${product.productName} added to cart.`;
+    this.cdr.markForCheck();
+  }
+
+  removeFromCart(product: Product): void {
+    this.errorMessage = '';
+    if (this.cartService.getQuantity(product.productId) <= 0) {
+      return;
+    }
+    this.cartService.removeItem(product.productId);
+    this.statusMessage = `${product.productName} removed from cart.`;
+    this.cdr.markForCheck();
+  }
+
+  buyNow(product: Product): void {
+    this.errorMessage = '';
+    this.cartService.buyProduct(product);
+    this.statusMessage = `Purchased ${product.productName}.`;
+    this.cdr.markForCheck();
   }
 
   resetForm(): void {

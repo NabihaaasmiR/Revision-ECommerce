@@ -1,21 +1,37 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
-import { HeaderComponent } from './components/header/header';
-import { NavbarComponent } from './components/navbar/navbar';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { AuthService } from './services/auth';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, HeaderComponent, NavbarComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class AppComponent {
-  title = 'E-Commerce Platform Foundation';
-  latestNotice = '';
+  readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  handleNotification(message: string): void {
-    this.latestNotice = message;
+  isAuthRoute = this.checkIsAuthRoute(this.router.url);
+
+  constructor() {
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.isAuthRoute = this.checkIsAuthRoute(event.urlAfterRedirects);
+      });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+
+  private checkIsAuthRoute(url: string): boolean {
+    const cleanUrl = url.split('?')[0];
+    return cleanUrl === '/login' || cleanUrl === '/register';
   }
 }

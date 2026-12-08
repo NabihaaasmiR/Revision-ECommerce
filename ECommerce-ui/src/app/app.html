@@ -1,9 +1,11 @@
-<div class="app-shell">
-  <app-header
-    [appTitle]="title"
-    (notify)="handleNotification($event)">
-  </app-header>
-  <app-navbar></app-navbar>
-  <p *ngIf="latestNotice" class="notice-banner">{{ latestNotice }}</p>
-  <router-outlet></router-outlet>
-</div>
+<header *ngIf="!isAuthRoute && authService.isAuthenticated()" class="top-nav">
+  <nav class="nav-links">
+    <a routerLink="/products">Products</a>
+    <a *ngIf="authService.isAdmin()" routerLink="/categories">Categories</a>
+    <button type="button" class="logout-btn" (click)="logout()">Logout</button>
+  </nav>
+</header>
+
+<main class="main-content">
+  <router-outlet />
+</main>
