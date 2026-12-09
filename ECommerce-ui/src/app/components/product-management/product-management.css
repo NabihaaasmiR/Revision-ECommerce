@@ -6,9 +6,9 @@
 }
 
 .product-page {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 2.5rem;
+  padding: 1.75rem 1.5rem 3rem;
   background-color: #ffffff;
   box-sizing: border-box;
 }
@@ -18,29 +18,38 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.85rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
   border-bottom: 1px solid #e2e8f0;
 }
 
 .page-header h2 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.85rem;
   font-weight: 700;
   color: #0f172a;
+  letter-spacing: -0.015em;
 }
 
-.cart-badge {
+.cart-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.9rem;
+  justify-content: center;
+  padding: 0.5rem 1.1rem;
   font-size: 0.9rem;
-  font-weight: 500;
-  color: #1d4ed8;
+  font-weight: 600;
+  color: #2563eb;
   background-color: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cart-pill-btn:hover {
+  background-color: #dbeafe;
+  color: #1d4ed8;
 }
 
 .status-msg {
@@ -65,147 +74,152 @@
   border-radius: 8px;
 }
 
-/* Category Filter Pills */
-.category-filter-bar {
+/* Filter & Sort Bar */
+.filter-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.category-chip {
-  appearance: none;
-  padding: 0.45rem 0.95rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #334155;
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.category-chip:hover {
-  color: #2563eb;
-  border-color: #2563eb;
-  background-color: #f8fafc;
-}
-
-.category-chip.active {
-  color: #ffffff;
-  background-color: #2563eb;
-  border-color: #2563eb;
-}
-
-/* Customer Product Rows */
-.customer-product-list {
-  display: flex;
-  flex-direction: column;
   gap: 0.85rem;
-}
-
-.customer-product-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.75rem;
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
 }
 
-.customer-product-row h4 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.customer-row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.details-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.48rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #2563eb;
-  background-color: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 7px;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.details-btn:hover {
-  color: #ffffff;
-  background-color: #2563eb;
-  border-color: #2563eb;
-}
-
-.cart-btn {
-  appearance: none;
-  padding: 0.48rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #0f172a;
+.filter-input,
+.filter-select {
+  height: 40px;
+  padding: 0 0.85rem;
+  font-size: 0.9rem;
+  color: #1e293b;
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
-  cursor: pointer;
+  box-sizing: border-box;
 }
 
-.cart-btn:hover {
-  background-color: #f8fafc;
-  border-color: #94a3b8;
+.search-input {
+  flex: 1 1 220px;
+  min-width: 190px;
 }
 
-.remove-btn {
-  appearance: none;
-  padding: 0.48rem 0.9rem;
-  font-size: 0.85rem;
+.filter-select {
+  min-width: 155px;
+}
+
+.price-input {
+  width: 150px;
+}
+
+.sort-select {
+  min-width: 175px;
+}
+
+.filter-input::placeholder {
+  color: #94a3b8;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Customer Catalog Cards Grid */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 340px));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+
+.category-badge {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.2;
-  color: #b91c1c;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 7px;
-  cursor: pointer;
+  color: #2563eb;
+  background-color: #eff6ff;
+  border-radius: 6px;
 }
 
-.remove-btn:hover {
-  background-color: #fee2e2;
+.card-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
 }
 
-.buy-btn {
-  appearance: none;
-  padding: 0.48rem 0.95rem;
-  font-size: 0.85rem;
+.card-desc {
+  margin: 0 0 1.25rem;
+  font-size: 0.925rem;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.card-price {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.card-stock {
+  margin: 0 0 1.35rem;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.card-footer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.view-details-link {
+  font-size: 0.9rem;
   font-weight: 600;
-  line-height: 1.2;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.view-details-link:hover {
+  text-decoration: underline;
+}
+
+.add-cart-btn {
+  appearance: none;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: #ffffff;
   background-color: #2563eb;
   border: 1px solid #2563eb;
   border-radius: 7px;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-.buy-btn:hover {
+.add-cart-btn:hover {
   background-color: #1d4ed8;
-  border-color: #1d4ed8;
 }
 
 .empty-msg {

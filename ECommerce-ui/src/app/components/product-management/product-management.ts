@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Product, CreateProductRequest } from '../../models/product.model';
 import { Category } from '../../models/category.model';
-import { ProductService } from '../../services/product';
+import { ProductService, ProductQuery } from '../../services/product';
 import { CategoryService } from '../../services/category';
 import { CartService } from '../../services/cart';
 import { StatusLabelPipe } from '../../pipes/status-label-pipe';
@@ -28,6 +28,10 @@ export class ProductManagementComponent implements OnInit {
   products: Product[] = [];
   categories: Category[] = [];
   selectedCategoryId = 0;
+  searchTerm = '';
+  minPrice: number | null = null;
+  maxPrice: number | null = null;
+  sortOption = 'name-asc';
   totalCartItems = 0;
   editingId: number | null = null;
   errorMessage = '';
@@ -44,11 +48,41 @@ export class ProductManagementComponent implements OnInit {
   };
 
   get filteredProducts(): Product[] {
+    let list = [...this.products];
+
     const categoryId = Number(this.selectedCategoryId);
-    if (!categoryId || categoryId === 0) {
-      return this.products;
+    if (categoryId > 0) {
+      list = list.filter((p) => p.categoryId === categoryId);
     }
-    return this.products.filter((p) => p.categoryId === categoryId);
+
+    const query = this.searchTerm.trim().toLowerCase();
+    if (query) {
+      list = list.filter(
+        (p) =>
+          p.productName.toLowerCase().includes(query) ||
+          (p.description ?? '').toLowerCase().includes(query)
+      );
+    }
+
+    if (this.minPrice !== null && this.minPrice !== undefined && !Number.isNaN(Number(this.minPrice))) {
+      list = list.filter((p) => p.price >= Number(this.minPrice));
+    }
+
+    if (this.maxPrice !== null && this.maxPrice !== undefined && !Number.isNaN(Number(this.maxPrice))) {
+      list = list.filter((p) => p.price <= Number(this.maxPrice));
+    }
+
+    if (this.sortOption === 'name-desc') {
+      list.sort((a, b) => b.productName.localeCompare(a.productName));
+    } else if (this.sortOption === 'price-asc') {
+      list.sort((a, b) => a.price - b.price);
+    } else if (this.sortOption === 'price-desc') {
+      list.sort((a, b) => b.price - a.price);
+    } else {
+      list.sort((a, b) => a.productName.localeCompare(b.productName));
+    }
+
+    return list;
   }
 
   ngOnInit(): void {
@@ -77,20 +111,49 @@ export class ProductManagementComponent implements OnInit {
 
   loadProducts(): void {
     this.errorMessage = '';
-    this.productService.getAll().subscribe({
-      next: (data) => {
-        this.products = [...data];
+    const [sortByRaw, sortDirRaw] = this.sortOption.split('-');
+    const sortBy: 'name' | 'price' = sortByRaw === 'price' ? 'price' : 'name';
+    const sortDir: 'asc' | 'desc' = sortDirRaw === 'desc' ? 'desc' : 'asc';
+
+    const query: ProductQuery = {
+      search: this.searchTerm.trim() || undefined,
+      categoryId: Number(this.selectedCategoryId) > 0 ? Number(this.selectedCategoryId) : undefined,
+      minPrice:
+        this.minPrice !== null && this.minPrice !== undefined && String(this.minPrice) !== ''
+          ? Number(this.minPrice)
+          : undefined,
+      maxPrice:
+        this.maxPrice !== null && this.maxPrice !== undefined && String(this.maxPrice) !== ''
+          ? Number(this.maxPrice)
+          : undefined,
+      sortBy,
+      sortDir,
+      page: 1,
+      pageSize: 50
+    };
+
+    this.productService.searchCatalog(query).subscribe({
+      next: (paged) => {
+        this.products = [...paged.items];
         this.cdr.markForCheck();
       },
       error: () => {
-        this.errorMessage = 'Failed to load products.';
-        this.cdr.markForCheck();
+        this.productService.getAll().subscribe({
+          next: (data) => {
+            this.products = [...data];
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.errorMessage = 'Failed to load products.';
+            this.cdr.markForCheck();
+          }
+        });
       }
     });
   }
 
-  selectCategory(categoryId: number): void {
-    this.selectedCategoryId = categoryId;
+  onFilterChange(): void {
+    this.loadProducts();
     this.cdr.markForCheck();
   }
 
@@ -102,7 +165,13 @@ export class ProductManagementComponent implements OnInit {
     const name = this.formModel.productName.trim();
     const sku = this.formModel.sku.trim();
 
-    if (!name || !sku || this.formModel.price < 0 || this.formModel.stockQuantity < 0 || this.formModel.categoryId <= 0) {
+    if (
+      !name ||
+      !sku ||
+      this.formModel.price < 0 ||
+      this.formModel.stockQuantity < 0 ||
+      this.formModel.categoryId <= 0
+    ) {
       this.errorMessage = 'Enter valid product name, SKU, price, stock, and category.';
       this.cdr.markForCheck();
       return;
@@ -129,7 +198,12 @@ export class ProductManagementComponent implements OnInit {
         next: () => {
           this.products = this.products.map((p) =>
             p.productId === currentId
-              ? { ...p, ...payload, productId: currentId, categoryName: selectedCategoryName || p.categoryName }
+              ? {
+                  ...p,
+                  ...payload,
+                  productId: currentId,
+                  categoryName: selectedCategoryName || p.categoryName
+                }
               : p
           );
           this.resetForm();
@@ -209,23 +283,6 @@ export class ProductManagementComponent implements OnInit {
     this.errorMessage = '';
     this.cartService.addItem(product);
     this.statusMessage = `${product.productName} added to cart.`;
-    this.cdr.markForCheck();
-  }
-
-  removeFromCart(product: Product): void {
-    this.errorMessage = '';
-    if (this.cartService.getQuantity(product.productId) <= 0) {
-      return;
-    }
-    this.cartService.removeItem(product.productId);
-    this.statusMessage = `${product.productName} removed from cart.`;
-    this.cdr.markForCheck();
-  }
-
-  buyNow(product: Product): void {
-    this.errorMessage = '';
-    this.cartService.buyProduct(product);
-    this.statusMessage = `Purchased ${product.productName}.`;
     this.cdr.markForCheck();
   }
 

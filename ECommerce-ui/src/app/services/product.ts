@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Product } from '../models/product.model';
 import { environment } from '../../environments/environment';
@@ -44,24 +44,23 @@ export class ProductService {
   }
 
   searchCatalog(query: ProductQuery): Observable<PagedProducts<Product>> {
-    const params: Record<string, string | number> = {
-      sortBy: query.sortBy ?? 'name',
-      sortDir: query.sortDir ?? 'asc',
-      page: query.page ?? 1,
-      pageSize: query.pageSize ?? 20
-    };
+    let params = new HttpParams()
+      .set('sortBy', query.sortBy ?? 'name')
+      .set('sortDir', query.sortDir ?? 'asc')
+      .set('page', String(query.page ?? 1))
+      .set('pageSize', String(query.pageSize ?? 20));
 
     if (query.search && query.search.trim().length > 0) {
-      params['search'] = query.search.trim();
+      params = params.set('search', query.search.trim());
     }
     if (query.categoryId && query.categoryId > 0) {
-      params['categoryId'] = query.categoryId;
+      params = params.set('categoryId', String(query.categoryId));
     }
     if (query.minPrice !== undefined && query.minPrice !== null) {
-      params['minPrice'] = query.minPrice;
+      params = params.set('minPrice', String(query.minPrice));
     }
     if (query.maxPrice !== undefined && query.maxPrice !== null) {
-      params['maxPrice'] = query.maxPrice;
+      params = params.set('maxPrice', String(query.maxPrice));
     }
 
     return this.http.get<unknown>(`${this.apiUrl}/search`, { params }).pipe(

@@ -1,31 +1,63 @@
 <section class="product-page">
   <div class="page-header">
-    <h2>Products</h2>
-    <div *ngIf="!authService.isAdmin()" class="cart-badge">
-      Cart Items: <strong>{{ totalCartItems }}</strong>
-    </div>
+    <h2>Product Catalog</h2>
+    <a *ngIf="!authService.isAdmin()" class="cart-pill-btn" routerLink="/cart">
+      Cart ({{ totalCartItems }})
+    </a>
   </div>
 
   <p *ngIf="statusMessage" class="status-msg">{{ statusMessage }}</p>
   <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
 
-  <!-- Customer Category Filter Bar -->
-  <div *ngIf="!authService.isAdmin() && categories.length > 0" class="category-filter-bar">
-    <button
-      type="button"
-      class="category-chip"
-      [class.active]="selectedCategoryId === 0"
-      (click)="selectCategory(0)">
-      All
-    </button>
-    <button
-      *ngFor="let category of categories"
-      type="button"
-      class="category-chip"
-      [class.active]="selectedCategoryId === category.categoryId"
-      (click)="selectCategory(category.categoryId)">
-      {{ category.categoryName }}
-    </button>
+  <!-- Catalog Filter & Sort Toolbar -->
+  <div *ngIf="!authService.isAdmin()" class="filter-toolbar">
+    <input
+      type="text"
+      class="filter-input search-input"
+      placeholder="Search by product name..."
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="onFilterChange()"
+    />
+
+    <select
+      class="filter-select"
+      [(ngModel)]="selectedCategoryId"
+      (ngModelChange)="onFilterChange()"
+    >
+      <option [ngValue]="0">All Categories</option>
+      <option *ngFor="let category of categories" [ngValue]="category.categoryId">
+        {{ category.categoryName }}
+      </option>
+    </select>
+
+    <input
+      type="number"
+      class="filter-input price-input"
+      placeholder="Min Price"
+      min="0"
+      [(ngModel)]="minPrice"
+      (ngModelChange)="onFilterChange()"
+    />
+
+    <input
+      type="number"
+      class="filter-input price-input"
+      placeholder="Max Price"
+      min="0"
+      [(ngModel)]="maxPrice"
+      (ngModelChange)="onFilterChange()"
+    />
+
+    <select
+      class="filter-select sort-select"
+      [(ngModel)]="sortOption"
+      (ngModelChange)="onFilterChange()"
+    >
+      <option value="name-asc">Name (A - Z)</option>
+      <option value="name-desc">Name (Z - A)</option>
+      <option value="price-asc">Price (Low to High)</option>
+      <option value="price-desc">Price (High to Low)</option>
+    </select>
   </div>
 
   <!-- Admin-only Create / Edit Form -->
@@ -39,7 +71,8 @@
         name="productName"
         type="text"
         [(ngModel)]="formModel.productName"
-        required />
+        required
+      />
     </div>
 
     <div class="field">
@@ -49,7 +82,8 @@
         name="sku"
         type="text"
         [(ngModel)]="formModel.sku"
-        required />
+        required
+      />
     </div>
 
     <div class="field">
@@ -58,7 +92,8 @@
         id="description"
         name="description"
         type="text"
-        [(ngModel)]="formModel.description" />
+        [(ngModel)]="formModel.description"
+      />
     </div>
 
     <div class="field">
@@ -70,7 +105,8 @@
         min="0"
         step="0.01"
         [(ngModel)]="formModel.price"
-        required />
+        required
+      />
     </div>
 
     <div class="field">
@@ -81,7 +117,8 @@
         type="number"
         min="0"
         [(ngModel)]="formModel.stockQuantity"
-        required />
+        required
+      />
     </div>
 
     <div class="field">
@@ -90,7 +127,8 @@
         id="categoryId"
         name="categoryId"
         [(ngModel)]="formModel.categoryId"
-        required>
+        required
+      >
         <option [ngValue]="0">Select a category</option>
         <option *ngFor="let category of categories" [ngValue]="category.categoryId">
           {{ category.categoryName }}
@@ -103,7 +141,8 @@
         <input
           name="isActive"
           type="checkbox"
-          [(ngModel)]="formModel.isActive" />
+          [(ngModel)]="formModel.isActive"
+        />
         Active
       </label>
     </div>
@@ -114,23 +153,25 @@
     </div>
   </form>
 
-  <!-- Customer View: Product Name + Details, Add to Cart, Remove from Cart, Buy Now -->
-  <div *ngIf="!authService.isAdmin()" class="customer-product-list">
-    <p *ngIf="filteredProducts.length === 0" class="empty-msg">No products found in this category.</p>
-    <div *ngFor="let product of filteredProducts" class="customer-product-row">
-      <h4>{{ product.productName }}</h4>
-      <div class="customer-row-actions">
-        <a class="details-btn" [routerLink]="['/products', product.productId]">Details</a>
-        <button type="button" class="cart-btn" (click)="addToCart(product)">Add to Cart</button>
-        <button
-          *ngIf="cartService.getQuantity(product.productId) > 0"
-          type="button"
-          class="remove-btn"
-          (click)="removeFromCart(product)">
-          Remove from Cart ({{ cartService.getQuantity(product.productId) }})
-        </button>
-        <button type="button" class="buy-btn" (click)="buyNow(product)">Buy Now</button>
-      </div>
+  <!-- Customer Catalog Cards -->
+  <div *ngIf="!authService.isAdmin()">
+    <p *ngIf="filteredProducts.length === 0" class="empty-msg">No products match your filters.</p>
+
+    <div *ngIf="filteredProducts.length > 0" class="catalog-grid">
+      <article *ngFor="let product of filteredProducts" class="catalog-card">
+        <span class="category-badge">{{ product.categoryName || 'General' }}</span>
+        <h3 class="card-title">{{ product.productName }}</h3>
+        <p class="card-desc">{{ product.description }}</p>
+        <p class="card-price">{{ product.price | currency }}</p>
+        <p class="card-stock">In Stock: {{ product.stockQuantity }}</p>
+
+        <div class="card-footer-actions">
+          <a class="view-details-link" [routerLink]="['/products', product.productId]">View Details</a>
+          <button type="button" class="add-cart-btn" (click)="addToCart(product)">
+            Add to Cart
+          </button>
+        </div>
+      </article>
     </div>
   </div>
 
@@ -139,7 +180,8 @@
     <article
       *ngFor="let product of products"
       class="product-card"
-      [appHighlightInactive]="!product.isActive">
+      [appHighlightInactive]="!product.isActive"
+    >
       <div class="card-top">
         <h4>{{ product.productName }}</h4>
         <span class="status-pill">{{ product.isActive | statusLabel }}</span>
