@@ -1,5 +1,7 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Product } from '../models/product.model';
 import { Cart, CartItem as CartLineItem } from '../models/cart';
 
@@ -12,54 +14,56 @@ export interface LocalCartItem {
   providedIn: 'root'
 })
 export class CartService {
-  private readonly itemsSubject = new BehaviorSubject<LocalCartItem[]>([]);
-  readonly items$ = this.itemsSubject.asObservable();
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/cart`;
 
-  private readonly cartSubject = new BehaviorSubject<Cart>({
+  private readonly emptyCart: Cart = {
     cartId: 0,
     items: [],
     totalItems: 0,
     totalAmount: 0
-  });
+  };
+
+  private readonly itemsSubject = new BehaviorSubject<LocalCartItem[]>([]);
+  readonly items$ = this.itemsSubject.asObservable();
+
+  private readonly cartSubject = new BehaviorSubject<Cart>(this.emptyCart);
   readonly cart$: Observable<Cart> = this.cartSubject.asObservable();
 
   get items(): LocalCartItem[] {
     return this.itemsSubject.value;
   }
 
-  private mapToCart(localItems: LocalCartItem[]): Cart {
-    const mappedItems: CartLineItem[] = localItems.map((entry, index) => {
-      const unitPrice = Number(entry.product.price ?? 0);
-      return {
-        cartItemId: index + 1,
-        productId: entry.product.productId,
-        productName: entry.product.productName,
-        unitPrice,
-        quantity: entry.quantity,
-        stockQuantity: Number(entry.product.stockQuantity ?? 0),
-        subtotal: unitPrice * entry.quantity
-      };
+  private applyServerCart(cart: Cart | null | undefined): void {
+    const safeCart = cart ?? this.emptyCart;
+    const normalizedItems: CartLineItem[] = (safeCart.items ?? []).map((item) => ({
+      ...item,
+      subtotal: Number(item.subtotal ?? item.unitPrice * item.quantity)
+    }));
+
+    const localItems: LocalCartItem[] = normalizedItems.map((item) => ({
+      product: {
+        productId: item.productId,
+        productName: item.productName,
+        price: item.unitPrice,
+        stockQuantity: item.stockQuantity
+      } as Product,
+      quantity: item.quantity
+    }));
+
+    this.itemsSubject.next(localItems);
+    this.cartSubject.next({
+      cartId: safeCart.cartId ?? 0,
+      items: normalizedItems,
+      totalItems: safeCart.totalItems ?? normalizedItems.reduce((sum, i) => sum + i.quantity, 0),
+      totalAmount: safeCart.totalAmount ?? normalizedItems.reduce((sum, i) => sum + i.subtotal, 0)
     });
-
-    const totalItems = mappedItems.reduce((sum, item) => sum + item.quantity, 0);
-    const totalAmount = mappedItems.reduce((sum, item) => sum + item.subtotal, 0);
-
-    return {
-      cartId: this.cartSubject.value.cartId,
-      items: mappedItems,
-      totalItems,
-      totalAmount
-    };
-  }
-
-  private syncCartState(updatedItems: LocalCartItem[]): void {
-    this.itemsSubject.next(updatedItems);
-    this.cartSubject.next(this.mapToCart(updatedItems));
   }
 
   loadCart(): Observable<Cart> {
-    this.syncCartState(this.items);
-    return of(this.cartSubject.value);
+    return this.http.get<Cart>(this.apiUrl).pipe(
+      tap((cart) => this.applyServerCart(cart))
+    );
   }
 
   getQuantity(productId: number): number {
@@ -67,22 +71,16 @@ export class CartService {
   }
 
   getTotalCount(): number {
-    return this.items.reduce((sum, item) => sum + item.quantity, 0);
+    return this.cartSubject.value.totalItems;
   }
 
-  addItem(product: Product): void {
-    const current = this.items;
-    const index = current.findIndex((item) => item.product.productId === product.productId);
-
-    if (index > -1) {
-      this.syncCartState(
-        current.map((item, idx) =>
-          idx === index ? { ...item, quantity: item.quantity + 1 } : item
-        )
-      );
-    } else {
-      this.syncCartState([...current, { product, quantity: 1 }]);
-    }
+  addItem(product: Product, quantity = 1): Observable<Cart> {
+    return this.http
+      .post<Cart>(`${this.apiUrl}/items`, {
+        productId: product.productId,
+        quantity
+      })
+      .pipe(tap((cart) => this.applyServerCart(cart)));
   }
 
   updateQuantity(productId: number, nextQuantity: number): Observable<Cart> {
@@ -90,21 +88,20 @@ export class CartService {
       return this.removeItem(productId);
     }
 
-    const updated = this.items.map((item) =>
-      item.product.productId === productId ? { ...item, quantity: nextQuantity } : item
-    );
-
-    this.syncCartState(updated);
-    return of(this.cartSubject.value);
+    return this.http
+      .put<Cart>(`${this.apiUrl}/items/${productId}`, {
+        quantity: nextQuantity
+      })
+      .pipe(tap((cart) => this.applyServerCart(cart)));
   }
 
   removeItem(productId: number): Observable<Cart> {
-    const updated = this.items.filter((item) => item.product.productId !== productId);
-    this.syncCartState(updated);
-    return of(this.cartSubject.value);
+    return this.http
+      .delete<Cart>(`${this.apiUrl}/items/${productId}`)
+      .pipe(tap((cart) => this.applyServerCart(cart)));
   }
 
-  buyProduct(product: Product): void {
-    this.removeItem(product.productId).subscribe();
+  buyProduct(product: Product): Observable<Cart> {
+    return this.removeItem(product.productId);
   }
 }

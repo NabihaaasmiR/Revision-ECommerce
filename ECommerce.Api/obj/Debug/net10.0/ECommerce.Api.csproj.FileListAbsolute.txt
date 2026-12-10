@@ -327,8 +327,8 @@ C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\E
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ECommerce.Api.genruntimeconfig.cache
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ref\ECommerce.Api.dll
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ECommerce.Api.sourcelink.json
-C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\bin\Debug\net10.0\Microsoft.OpenApi.dll
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\ECommerce.Api.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Api\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

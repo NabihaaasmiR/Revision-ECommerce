@@ -1,4 +1,6 @@
-﻿namespace ECommerce.Api.Entities;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace ECommerce.Api.Entities;
 
 public class Product
 {
@@ -11,5 +13,7 @@ public class Product
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public int CategoryId { get; set; }
     public bool IsActive { get; set; } = true;
+
+    [ForeignKey(nameof(CategoryId))]
     public Category? Category { get; set; }
 }

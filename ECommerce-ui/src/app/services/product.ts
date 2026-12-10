@@ -28,8 +28,8 @@ export interface PagedProducts<T> {
 export class ProductService {
   private readonly http = inject(HttpClient);
   private readonly baseApiUrl =
-    (environment as { apiUrl?: string }).apiUrl ?? 'https://localhost:7001';
-  private readonly apiUrl = `${this.baseApiUrl}/api/products`;
+    (environment as { apiUrl?: string }).apiUrl ?? 'https://localhost:7001/api';
+  private readonly apiUrl = `${this.baseApiUrl}/products`;
 
   getAll(): Observable<Product[]> {
     return this.http

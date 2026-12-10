@@ -21,8 +21,8 @@ interface RawCategory {
 export class CategoryService {
   private readonly http = inject(HttpClient);
   private readonly baseApiUrl =
-    (environment as { apiUrl?: string }).apiUrl ?? 'https://localhost:7001';
-  private readonly apiUrl = `${this.baseApiUrl}/api/categories`;
+    (environment as { apiUrl?: string }).apiUrl ?? 'https://localhost:7001/api';
+  private readonly apiUrl = `${this.baseApiUrl}/categories`;
 
   getAll(): Observable<Category[]> {
     return this.http.get<unknown>(this.apiUrl).pipe(

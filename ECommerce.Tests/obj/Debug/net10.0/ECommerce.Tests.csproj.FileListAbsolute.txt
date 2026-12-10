@@ -148,3 +148,6 @@ C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Tests\obj\Debug\net10.0
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Tests\obj\Debug\net10.0\ECommerce.Tests.genruntimeconfig.cache
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Tests\obj\Debug\net10.0\ref\ECommerce.Tests.dll
 C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Tests\obj\Debug\net10.0\ECommerce.Tests.sourcelink.json
+C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Tests\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Tests\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
+C:\Users\NABIHA AASMI R\source\repos\ECommerce\ECommerce.Tests\bin\Debug\net10.0\Microsoft.OpenApi.dll

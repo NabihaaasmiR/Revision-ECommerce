@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
+import { Subject, finalize, takeUntil } from 'rxjs';
 import { CartService } from '../../services/cart';
 import { Cart } from '../../models/cart';
 
@@ -14,10 +14,13 @@ import { Cart } from '../../models/cart';
 })
 export class ShoppingCartComponent implements OnInit, OnDestroy {
   private readonly cartService = inject(CartService);
+  private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
 
   cart: Cart = { cartId: 0, items: [], totalItems: 0, totalAmount: 0 };
   loading = false;
+  submitting = false;
   errorMessage = '';
   statusMessage = '';
 
@@ -26,6 +29,7 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((cart: Cart) => {
         this.cart = cart;
+        this.cdr.markForCheck();
       });
 
     this.fetchCart();
@@ -34,15 +38,27 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   fetchCart(): void {
     this.loading = true;
     this.errorMessage = '';
-    this.cartService.loadCart().subscribe({
-      next: () => {
-        this.loading = false;
-      },
-      error: (err: unknown) => {
-        this.loading = false;
-        this.errorMessage = this.extractErrorMessage(err, 'Failed to load shopping cart.');
-      }
-    });
+    this.cdr.markForCheck();
+
+    this.cartService
+      .loadCart()
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: (err: unknown) => {
+          this.loading = false;
+          this.errorMessage = this.extractErrorMessage(err, 'Failed to load shopping cart.');
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   updateQuantity(productId: number, nextQuantity: number): void {
@@ -57,9 +73,11 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
     this.cartService.updateQuantity(productId, nextQuantity).subscribe({
       next: () => {
         this.statusMessage = 'Cart quantity updated.';
+        this.cdr.markForCheck();
       },
       error: (err: unknown) => {
         this.errorMessage = this.extractErrorMessage(err, 'Could not update quantity.');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -71,10 +89,30 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
     this.cartService.removeItem(productId).subscribe({
       next: () => {
         this.statusMessage = 'Item removed from cart.';
+        this.cdr.markForCheck();
       },
       error: (err: unknown) => {
         this.errorMessage = this.extractErrorMessage(err, 'Could not remove item.');
+        this.cdr.markForCheck();
       }
+    });
+  }
+
+  orderItem(productId: number, quantity: number): void {
+    this.submitting = true;
+    this.router.navigate(['/checkout'], {
+      state: { orderItem: { productId, quantity } }
+    });
+  }
+
+  orderAll(): void {
+    if (this.cart.items.length === 0) {
+      return;
+    }
+
+    this.submitting = true;
+    this.router.navigate(['/checkout'], {
+      state: { orderItem: null }
     });
   }
 

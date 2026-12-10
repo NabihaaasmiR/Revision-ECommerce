@@ -70,6 +70,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
   padding: 1rem 1.25rem;
   background-color: #ffffff;
@@ -92,6 +93,7 @@
 .item-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -105,7 +107,10 @@
   cursor: pointer;
 }
 
-.qty-btn:disabled {
+.qty-btn:disabled,
+.order-item-btn:disabled,
+.remove-btn:disabled,
+.order-all-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -114,6 +119,20 @@
   min-width: 1.75rem;
   text-align: center;
   font-weight: 700;
+}
+
+.order-item-btn {
+  padding: 0.42rem 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #2563eb;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.order-item-btn:hover:not(:disabled) {
+  background-color: #1d4ed8;
 }
 
 .remove-btn {
@@ -130,9 +149,32 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
   padding: 1rem 1.25rem;
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   font-size: 1rem;
+}
+
+.summary-totals {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.order-all-btn {
+  padding: 0.55rem 1.15rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #16a34a;
+  border: 1px solid #16a34a;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.order-all-btn:hover:not(:disabled) {
+  background-color: #15803d;
 }

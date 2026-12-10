@@ -86,10 +86,18 @@ export class ProductManagementComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.totalCartItems = this.cartService.getTotalCount();
-    this.cartService.items$.subscribe((items) => {
-      this.totalCartItems = items.reduce((sum, item) => sum + item.quantity, 0);
+    this.cartService.cart$.subscribe((cart) => {
+      this.totalCartItems = cart.totalItems;
       this.cdr.markForCheck();
+    });
+
+    this.cartService.loadCart().subscribe({
+      next: () => {
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.cdr.markForCheck();
+      }
     });
 
     this.loadCategories();
@@ -281,9 +289,20 @@ export class ProductManagementComponent implements OnInit {
 
   addToCart(product: Product): void {
     this.errorMessage = '';
-    this.cartService.addItem(product);
-    this.statusMessage = `${product.productName} added to cart.`;
-    this.cdr.markForCheck();
+    this.statusMessage = '';
+
+    this.cartService.addItem(product, 1).subscribe({
+      next: (cart) => {
+        this.totalCartItems = cart.totalItems;
+        this.statusMessage = `${product.productName} added to cart.`;
+        this.cdr.markForCheck();
+      },
+      error: (err: unknown) => {
+        const httpErr = err as { error?: { message?: string } };
+        this.errorMessage = httpErr?.error?.message || 'Could not add item to cart.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   resetForm(): void {

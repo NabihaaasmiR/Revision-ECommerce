@@ -16,8 +16,36 @@ public class CartService : ICartService
 
     public async Task<CartResponse> GetCartAsync(int userId, CancellationToken cancellationToken = default)
     {
-        var cart = await GetOrCreateCartEntityAsync(userId, cancellationToken);
-        return MapCart(cart);
+        var cart = await _db.Carts
+            .AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .OrderByDescending(c => c.CartId)
+            .Select(c => new
+            {
+                c.CartId,
+                Items = c.Items.Select(ci => new CartItemResponse(
+                    ci.CartItemId,
+                    ci.ProductId,
+                    ci.Product != null ? ci.Product.ProductName : string.Empty,
+                    ci.Product != null ? ci.Product.Price : 0m,
+                    ci.Quantity,
+                    ci.Product != null ? ci.Product.StockQuantity : 0,
+                    (ci.Product != null ? ci.Product.Price : 0m) * ci.Quantity
+                )).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (cart is null)
+        {
+            return new CartResponse(0, Array.Empty<CartItemResponse>(), 0, 0m);
+        }
+
+        return new CartResponse(
+            cart.CartId,
+            cart.Items,
+            cart.Items.Sum(x => x.Quantity),
+            cart.Items.Sum(x => x.Subtotal)
+        );
     }
 
     public async Task<CartResponse> AddItemAsync(int userId, AddToCartRequest request, CancellationToken cancellationToken = default)
@@ -37,7 +65,9 @@ public class CartService : ICartService
         }
 
         var cart = await GetOrCreateCartEntityAsync(userId, cancellationToken);
-        var existingItem = cart.Items.FirstOrDefault(i => i.ProductId == request.ProductId);
+        var existingItem = await _db.CartItems
+            .FirstOrDefaultAsync(ci => ci.CartId == cart.CartId && ci.ProductId == request.ProductId, cancellationToken);
+
         var desiredQuantity = (existingItem?.Quantity ?? 0) + request.Quantity;
 
         if (desiredQuantity > product.StockQuantity)
@@ -47,11 +77,10 @@ public class CartService : ICartService
 
         if (existingItem is null)
         {
-            cart.Items.Add(new CartItem
+            _db.CartItems.Add(new CartItem
             {
                 CartId = cart.CartId,
                 ProductId = product.ProductId,
-                Product = product,
                 Quantity = request.Quantity,
                 CreatedAt = DateTime.UtcNow
             });
@@ -64,8 +93,7 @@ public class CartService : ICartService
         cart.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(cancellationToken);
 
-        var reloaded = await GetOrCreateCartEntityAsync(userId, cancellationToken);
-        return MapCart(reloaded);
+        return await GetCartAsync(userId, cancellationToken);
     }
 
     public async Task<CartResponse> UpdateItemQuantityAsync(
@@ -80,11 +108,12 @@ public class CartService : ICartService
         }
 
         var cart = await GetOrCreateCartEntityAsync(userId, cancellationToken);
-        var item = cart.Items.FirstOrDefault(i => i.ProductId == productId)
+        var item = await _db.CartItems
+            .FirstOrDefaultAsync(ci => ci.CartId == cart.CartId && ci.ProductId == productId, cancellationToken)
             ?? throw new KeyNotFoundException("Cart item not found.");
 
-        var product = item.Product
-            ?? await _db.Products.FirstOrDefaultAsync(p => p.ProductId == productId, cancellationToken)
+        var product = await _db.Products
+            .FirstOrDefaultAsync(p => p.ProductId == productId, cancellationToken)
             ?? throw new KeyNotFoundException("Product not found.");
 
         if (!product.IsActive)
@@ -101,30 +130,27 @@ public class CartService : ICartService
         cart.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(cancellationToken);
 
-        var reloaded = await GetOrCreateCartEntityAsync(userId, cancellationToken);
-        return MapCart(reloaded);
+        return await GetCartAsync(userId, cancellationToken);
     }
 
     public async Task<CartResponse> RemoveItemAsync(int userId, int productId, CancellationToken cancellationToken = default)
     {
         var cart = await GetOrCreateCartEntityAsync(userId, cancellationToken);
-        var item = cart.Items.FirstOrDefault(i => i.ProductId == productId)
+        var item = await _db.CartItems
+            .FirstOrDefaultAsync(ci => ci.CartId == cart.CartId && ci.ProductId == productId, cancellationToken)
             ?? throw new KeyNotFoundException("Cart item not found.");
 
-        cart.Items.Remove(item);
         _db.CartItems.Remove(item);
         cart.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(cancellationToken);
 
-        var reloaded = await GetOrCreateCartEntityAsync(userId, cancellationToken);
-        return MapCart(reloaded);
+        return await GetCartAsync(userId, cancellationToken);
     }
 
     private async Task<Cart> GetOrCreateCartEntityAsync(int userId, CancellationToken cancellationToken)
     {
         var cart = await _db.Carts
-            .Include(c => c.Items)
-            .ThenInclude(i => i.Product)
+            .OrderByDescending(c => c.CartId)
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
 
         if (cart is not null)
@@ -141,32 +167,5 @@ public class CartService : ICartService
         _db.Carts.Add(cart);
         await _db.SaveChangesAsync(cancellationToken);
         return cart;
-    }
-
-    private static CartResponse MapCart(Cart cart)
-    {
-        var itemDtos = cart.Items
-            .Where(i => i.Product is not null)
-            .Select(i =>
-            {
-                var subtotal = i.Product!.Price * i.Quantity;
-                return new CartItemResponse(
-                    i.CartItemId,
-                    i.ProductId,
-                    i.Product.ProductName,
-                    i.Product.Price,
-                    i.Quantity,
-                    i.Product.StockQuantity,
-                    subtotal
-                );
-            })
-            .ToList();
-
-        return new CartResponse(
-            cart.CartId,
-            itemDtos,
-            itemDtos.Sum(x => x.Quantity),
-            itemDtos.Sum(x => x.Subtotal)
-        );
     }
 }

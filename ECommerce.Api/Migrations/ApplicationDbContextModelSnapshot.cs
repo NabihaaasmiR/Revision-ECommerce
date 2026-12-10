@@ -49,7 +49,7 @@ namespace ECommerce.Api.Migrations
                     b.HasIndex("CategoryName")
                         .IsUnique();
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("ECommerce.Api.Entities.Product", b =>
@@ -103,7 +103,7 @@ namespace ECommerce.Api.Migrations
                     b.HasIndex("SKU")
                         .IsUnique();
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", (string)null);
                 });
 
             modelBuilder.Entity("ECommerce.Api.Entities.Product", b =>

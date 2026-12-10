@@ -26,6 +26,7 @@
         <button
           type="button"
           class="qty-btn"
+          [disabled]="submitting || item.quantity <= 1"
           (click)="updateQuantity(item.productId, item.quantity - 1)">
           -
         </button>
@@ -33,13 +34,21 @@
         <button
           type="button"
           class="qty-btn"
-          [disabled]="item.quantity >= item.stockQuantity"
+          [disabled]="submitting || item.quantity >= item.stockQuantity"
           (click)="updateQuantity(item.productId, item.quantity + 1)">
           +
         </button>
         <button
           type="button"
+          class="order-item-btn"
+          [disabled]="submitting"
+          (click)="orderItem(item.productId, item.quantity)">
+          Order Now
+        </button>
+        <button
+          type="button"
           class="remove-btn"
+          [disabled]="submitting"
           (click)="removeItem(item.productId)">
           Remove
         </button>
@@ -47,8 +56,17 @@
     </div>
 
     <div class="cart-summary">
-      <div>Total Items: <strong>{{ cart.totalItems }}</strong></div>
-      <div>Grand Total: <strong>{{ cart.totalAmount | currency }}</strong></div>
+      <div class="summary-totals">
+        <div>Total Items: <strong>{{ cart.totalItems }}</strong></div>
+        <div>Grand Total: <strong>{{ cart.totalAmount | currency }}</strong></div>
+      </div>
+      <button
+        type="button"
+        class="order-all-btn"
+        [disabled]="submitting"
+        (click)="orderAll()">
+        {{ submitting ? 'Placing Order...' : 'Order All' }}
+      </button>
     </div>
   </div>
 </section>
